@@ -56,11 +56,18 @@ def artwork():
     h = art.size[1]
     gp = int(h * 0.028)
     # strammere, mer diskret glød – så de røde formene leses skarpt (ikke blurry)
-    outer = glow(mask, int(h * 0.020), GLOW_OUT, 0.55, int(h * 0.010))
-    inner = glow(mask, int(h * 0.009), GLOW_IN, 0.85, int(h * 0.004))
+    outer = glow(mask, int(h * 0.020), GLOW_OUT, 0.45, int(h * 0.010))
+    inner = glow(mask, int(h * 0.009), GLOW_IN, 0.80, int(h * 0.004))
+    # tynn svart ramme rundt sommerfuglene (ligger under den røde fyllingen,
+    # så den vises som en ren kontur rundt hver form)
+    ow = max(2, int(h * 0.010))
+    dil = mask.filter(ImageFilter.GaussianBlur(ow * 0.8)).point(lambda v: 255 if v > 42 else 0)
+    outline = Image.new("RGBA", mask.size, (15, 15, 17, 255))
+    outline.putalpha(dil)
     unit = Image.new("RGBA", (art.size[0] + 2 * gp, h + 2 * gp), (0, 0, 0, 0))
     unit.alpha_composite(outer, (gp, gp))
     unit.alpha_composite(inner, (gp, gp))
+    unit.alpha_composite(outline, (gp, gp))
     unit.alpha_composite(art, (gp, gp))
     return unit.crop(unit.getbbox())
 
