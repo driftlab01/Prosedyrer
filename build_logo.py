@@ -19,7 +19,7 @@ GLOW_IN = (255, 92, 92)           # lys rød indre glød
 im = Image.open(SRC).convert("RGB")
 
 
-def flock(scale_h=1600):
+def flock(scale_h=1300):
     """Alle tre sommerfuglene, bakgrunn fjernet, trimmet. -> (RGBA, maske L)."""
     a = np.asarray(im).astype(np.int16)
     dist = (255 - a[..., 0]) + (255 - a[..., 1]) + (255 - a[..., 2])
@@ -54,9 +54,10 @@ def artwork():
     """Flokk + rød glød, transparent, trimmet tett."""
     art, mask = flock()
     h = art.size[1]
-    gp = int(h * 0.05)
-    outer = glow(mask, int(h * 0.045), GLOW_OUT, 0.70, int(h * 0.015))
-    inner = glow(mask, int(h * 0.018), GLOW_IN, 0.95, int(h * 0.008))
+    gp = int(h * 0.028)
+    # strammere, mer diskret glød – så de røde formene leses skarpt (ikke blurry)
+    outer = glow(mask, int(h * 0.020), GLOW_OUT, 0.55, int(h * 0.010))
+    inner = glow(mask, int(h * 0.009), GLOW_IN, 0.85, int(h * 0.004))
     unit = Image.new("RGBA", (art.size[0] + 2 * gp, h + 2 * gp), (0, 0, 0, 0))
     unit.alpha_composite(outer, (gp, gp))
     unit.alpha_composite(inner, (gp, gp))
@@ -80,8 +81,9 @@ def square(img, size, content_frac, bg=None):
 
 art = artwork()
 
-# logo.png – transparent, til hero
-square(art, 256, 0.96).save(os.path.join(ROOT, "logo.png"))
+# logo.png – transparent, til hero. Høy oppløsning (512) så retina-skjermer
+# nedskalerer i stedet for å skalere opp -> skarpt, ikke uskarpt.
+square(art, 512, 0.98).save(os.path.join(ROOT, "logo.png"))
 
 # ikoner på lys bakgrunn
 specs = [

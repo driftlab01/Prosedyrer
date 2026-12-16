@@ -140,7 +140,7 @@ body::after {
 }
 
 .logo {
-  height: clamp(44px, 7vh, 72px);
+  height: clamp(54px, 8.6vh, 90px);
   width: auto;
   position: relative;
   animation: logoPop 0.55s var(--ease) both;
