@@ -20,19 +20,9 @@
   const iconMoon = document.getElementById("icon-moon");
   const iconSun = document.getElementById("icon-sun");
   const vinduToggle = document.getElementById("vindu-toggle");
-  const iconApp = document.getElementById("icon-iapp");
   const iconNytt = document.getElementById("icon-nytt");
   const iconFull = document.getElementById("icon-full");
   const iconHalv = document.getElementById("icon-halv");
-
-  // Dokumentfremviser (popup-ark inne i appen)
-  const dokViewer = document.getElementById("dok-viewer");
-  const dokSheet = dokViewer.querySelector(".dok-sheet");
-  const dokFrame = document.getElementById("dok-frame");
-  const dokTittel = document.getElementById("dok-tittel");
-  const dokNyfane = document.getElementById("dok-nyfane");
-  const dokFotLenke = document.getElementById("dok-fot-lenke");
-  const dokLukk = document.getElementById("dok-lukk");
 
   const GRUPPE_NAVN = { voksen: "Voksen", barn: "Barn", annet: "Annet" };
 
@@ -160,10 +150,8 @@
      nettleservindu med faner – det valget er forbeholdt brukeren selv.
      Shift+klikk og høyreklikk → «Åpne kobling i nytt vindu» gjør det,
      og fungerer på alle prosedyrene siden de er ekte lenker. */
-  // Innramming i en iframe («iapp») er bekreftet blokkert av sykehusserveren
-  // (X-Frame-Options/CSP), så den modusen er tatt ut av bryteren.
   const VINDU_MODI = ["fane", "full", "hoyre"];
-  let vinduModus = localStorage.getItem("vinduModus5") || "fane";
+  let vinduModus = localStorage.getItem("vinduModus4") || "fane";
   if (VINDU_MODI.indexOf(vinduModus) === -1) vinduModus = "fane";
   let dokVindu = null;
 
@@ -177,42 +165,7 @@
     return { w: screen.availWidth, h: screen.availHeight, x: x0, y: y0 };
   }
 
-  function apneIApp(url, navn) {
-    dokTittel.textContent = navn || "Prosedyre";
-    dokNyfane.href = url;
-    dokFotLenke.href = url;
-    dokFrame.src = url;
-    dokViewer.classList.remove("hidden");
-    document.body.classList.add("dok-open");
-    dokLukk.focus();
-  }
-
-  function lukkIApp() {
-    if (dokViewer.classList.contains("hidden")) return;
-    dokViewer.classList.add("hidden");
-    dokFrame.src = "about:blank";   // stopp lasting og frigjør minne
-    document.body.classList.remove("dok-open");
-  }
-
-  dokLukk.addEventListener("click", lukkIApp);
-  // Klikk på bakgrunnen (utenfor arket) lukker
-  dokViewer.addEventListener("click", (e) => {
-    if (!dokSheet.contains(e.target)) lukkIApp();
-  });
-  // Esc lukker fremviseren først (capture, så den ikke også lukker kortet bak)
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !dokViewer.classList.contains("hidden")) {
-      e.preventDefault();
-      e.stopPropagation();
-      lukkIApp();
-    }
-  }, true);
-
-  function apneDokumentvindu(url, navn) {
-    if (vinduModus === "iapp") {
-      apneIApp(url, navn);
-      return;
-    }
+  function apneDokumentvindu(url) {
     if (vinduModus === "fane") {
       window.open(url, "_blank", "noopener");
       return;
@@ -232,8 +185,6 @@
   }
 
   const VINDU_TITLER = {
-    iapp: "Dokumenter åpnes i et vindu inne i appen – klikk for å bytte visningsmåte. " +
-      "Tips: Shift+klikk på en prosedyre gir ekte nytt nettleservindu.",
     fane: "Dokumenter åpnes i ny fane – klikk for gjenbrukt vindu i hele skjermen. " +
       "Tips: Shift+klikk på en prosedyre gir ekte nytt nettleservindu.",
     full: "Dokumenter åpnes i ett gjenbrukt vindu i hele skjermen – klikk for høyre halvdel. " +
@@ -243,7 +194,6 @@
   };
 
   function oppdaterVinduToggle() {
-    iconApp.classList.toggle("hidden", vinduModus !== "iapp");
     iconFull.classList.toggle("hidden", vinduModus !== "full");
     iconHalv.classList.toggle("hidden", vinduModus !== "hoyre");
     iconNytt.classList.toggle("hidden", vinduModus !== "fane");
@@ -252,7 +202,7 @@
 
   vinduToggle.addEventListener("click", () => {
     vinduModus = VINDU_MODI[(VINDU_MODI.indexOf(vinduModus) + 1) % VINDU_MODI.length];
-    localStorage.setItem("vinduModus5", vinduModus);
+    localStorage.setItem("vinduModus4", vinduModus);
     oppdaterVinduToggle();
     // Er popup-vinduet åpent, endres størrelsen med en gang
     if (vinduModus !== "fane" && dokVindu && !dokVindu.closed) {
@@ -286,7 +236,7 @@
     }
     activeUrl = p.url;
     huskNylig(p);
-    apneDokumentvindu(p.url, p.navn);
+    apneDokumentvindu(p.url);
     oppdaterAktiv(); // marker uten å tegne tavlen på nytt (unngår animasjonsreprise)
   }
 
