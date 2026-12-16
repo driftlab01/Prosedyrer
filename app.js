@@ -160,9 +160,11 @@
      nettleservindu med faner – det valget er forbeholdt brukeren selv.
      Shift+klikk og høyreklikk → «Åpne kobling i nytt vindu» gjør det,
      og fungerer på alle prosedyrene siden de er ekte lenker. */
-  const VINDU_MODI = ["iapp", "fane", "full", "hoyre"];
-  let vinduModus = localStorage.getItem("vinduModus5") || "iapp";
-  if (VINDU_MODI.indexOf(vinduModus) === -1) vinduModus = "iapp";
+  // Innramming i en iframe («iapp») er bekreftet blokkert av sykehusserveren
+  // (X-Frame-Options/CSP), så den modusen er tatt ut av bryteren.
+  const VINDU_MODI = ["fane", "full", "hoyre"];
+  let vinduModus = localStorage.getItem("vinduModus5") || "fane";
+  if (VINDU_MODI.indexOf(vinduModus) === -1) vinduModus = "fane";
   let dokVindu = null;
 
   function vinduGeometri() {
