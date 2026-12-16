@@ -976,3 +976,122 @@ mark {
   .kol-liste { padding-top: 2px; padding-bottom: clamp(4px, 0.8vh, 8px); }
   .prosedyre { padding-top: clamp(3.5px, 0.6vh, 7px); padding-bottom: clamp(3.5px, 0.6vh, 7px); }
 }
+
+/* ============================================================
+   Dokumentfremviser – et popup-ark inne i appen (iframe)
+   ============================================================ */
+body.dok-open { overflow: hidden; }
+
+.dok-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0px, 3vh, 40px);
+  background: rgba(18, 18, 20, 0.42);
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  animation: dokInn 0.22s var(--ease) both;
+}
+.dok-viewer.hidden { display: none; }
+
+.dok-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(1120px, 96vw);
+  height: min(960px, 94vh);
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--pop-shadow);
+  animation: dokArk 0.26s var(--ease) both;
+}
+
+.dok-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 18px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  flex-shrink: 0;
+}
+.dok-tittel {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dok-bar-knapper { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.dok-knapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--text);
+  background: var(--seg-track);
+  text-decoration: none;
+  transition: background 0.15s var(--ease), transform 0.1s var(--ease);
+}
+.dok-knapp svg { width: 18px; height: 18px; flex-shrink: 0; }
+.dok-knapp:hover { background: color-mix(in srgb, var(--text) 12%, transparent); }
+.dok-knapp:active { transform: scale(0.96); }
+.dok-lukk { width: 36px; padding: 0; justify-content: center; }
+
+.dok-ramme {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: #ffffff;
+}
+#dok-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #ffffff;
+}
+
+.dok-fot {
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--faint);
+  padding: 8px 14px;
+  border-top: 1px solid var(--hairline);
+  background: var(--glass);
+}
+.dok-fot a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.dok-fot a:hover { text-decoration: underline; }
+
+@keyframes dokInn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dokArk {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 640px) {
+  .dok-viewer { padding: 0; }
+  .dok-sheet { width: 100vw; height: 100vh; border-radius: 0; border: none; }
+  .dok-knapp span { display: none; }
+  .dok-knapp { padding: 0 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dok-viewer, .dok-sheet { animation-duration: 0.01ms; }
+}
