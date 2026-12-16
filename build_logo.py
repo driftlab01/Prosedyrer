@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Bygg logo + alle ikoner fra sommerfugl-kilden (logo-src.jpg).
 
-Alle tre sommerfuglene, original rødfarge, hvit bakgrunn fjernet, rød glød.
-Skriver: logo.png (transparent) + favicon/apple-touch/icon-192/512/maskable
-(på appens lyse bakgrunn). Kjør: python3 build_logo.py
+Alle tre sommerfuglene, original rødfarge, hvit bakgrunn fjernet, tynn svart
+kontur. Ingen glød – den myke, nøytrale skyggen legges på hero-logoen som en
+CSS drop-shadow (se style.css). Skriver: logo.png (transparent) +
+favicon/apple-touch/icon-192/512/maskable. Kjør: python3 build_logo.py
 """
 import os
 import numpy as np
@@ -13,8 +14,6 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "logo-src.jpg")
 
 BG = (245, 245, 247)              # appens lyse bakgrunn #f5f5f7
-GLOW_OUT = (210, 0, 0)            # dyp rød ytre glød
-GLOW_IN = (255, 92, 92)           # lys rød indre glød
 
 im = Image.open(SRC).convert("RGB")
 
@@ -40,24 +39,12 @@ def flock(scale_h=1300):
     return out, mm
 
 
-def glow(mask, radius, color, alpha, grow=0):
-    g = mask
-    if grow:
-        g = g.filter(ImageFilter.MaxFilter(grow if grow % 2 else grow + 1))
-    g = g.filter(ImageFilter.GaussianBlur(radius)).point(lambda v: int(v * alpha))
-    lay = Image.new("RGBA", mask.size, color + (0,))
-    lay.putalpha(g)
-    return lay
-
-
 def artwork():
-    """Flokk + rød glød, transparent, trimmet tett."""
+    """Flokk med tynn svart kontur, transparent, trimmet tett. Ingen glød –
+    den myke, nøytrale skyggen legges på hero-logoen i CSS (style.css)."""
     art, mask = flock()
     h = art.size[1]
-    gp = int(h * 0.028)
-    # strammere, mer diskret glød – så de røde formene leses skarpt (ikke blurry)
-    outer = glow(mask, int(h * 0.020), GLOW_OUT, 0.45, int(h * 0.010))
-    inner = glow(mask, int(h * 0.009), GLOW_IN, 0.80, int(h * 0.004))
+    gp = max(2, int(h * 0.006))
     # tynn svart ramme rundt sommerfuglene (ligger under den røde fyllingen,
     # så den vises som en ren kontur rundt hver form)
     ow = max(2, int(h * 0.010))
@@ -65,8 +52,6 @@ def artwork():
     outline = Image.new("RGBA", mask.size, (15, 15, 17, 255))
     outline.putalpha(dil)
     unit = Image.new("RGBA", (art.size[0] + 2 * gp, h + 2 * gp), (0, 0, 0, 0))
-    unit.alpha_composite(outer, (gp, gp))
-    unit.alpha_composite(inner, (gp, gp))
     unit.alpha_composite(outline, (gp, gp))
     unit.alpha_composite(art, (gp, gp))
     return unit.crop(unit.getbbox())
