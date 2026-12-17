@@ -535,7 +535,7 @@ mark {
   transition: color 0.25s var(--ease);
 }
 
-.segment.active { color: #fff; }
+.segment.active { color: #fff; text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.25); }
 
 .segment-glider {
   position: absolute;
@@ -543,9 +543,17 @@ mark {
   left: 3px;
   width: calc((100% - 6px) / 3);
   height: calc(100% - 6px);
-  background: var(--accent);
+  /* 3D: svak vertikal gradient + lys toppkant + lagvis skygge = opphøyd pille */
+  background: linear-gradient(180deg,
+    color-mix(in srgb, #fff 17%, var(--accent)) 0%,
+    var(--accent) 52%,
+    color-mix(in srgb, #000 14%, var(--accent)) 100%);
   border-radius: 9px;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 38%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.40),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.13),
+    0 1px 2px rgba(0, 0, 0, 0.20),
+    0 3px 8px color-mix(in srgb, var(--accent) 42%, transparent);
   /* liten fjæring i pillen, som iOS */
   transition: transform 0.42s cubic-bezier(0.34, 1.25, 0.4, 1);
 }
