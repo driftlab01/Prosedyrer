@@ -535,7 +535,7 @@ mark {
   transition: color 0.25s var(--ease);
 }
 
-.segment.active { color: var(--text); }
+.segment.active { color: #fff; }
 
 .segment-glider {
   position: absolute;
@@ -543,9 +543,9 @@ mark {
   left: 3px;
   width: calc((100% - 6px) / 3);
   height: calc(100% - 6px);
-  background: var(--glider);
+  background: var(--accent);
   border-radius: 9px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12), 0 3px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 38%, transparent);
   /* liten fjæring i pillen, som iOS */
   transition: transform 0.42s cubic-bezier(0.34, 1.25, 0.4, 1);
 }
@@ -652,6 +652,14 @@ mark {
 
 /* Løftet og vippet mot pekeren settes i JS (parallax) – skyggen her */
 .kolonne:hover { box-shadow: var(--hover-shadow); }
+
+/* Gallerikort: en diskret rød ring + bildet vokser litt ved hover */
+.board:not(.enkel) .kolonne:not(.aktiv):not(.apent-inline):hover {
+  box-shadow: var(--hover-shadow), 0 0 0 1.5px color-mix(in srgb, var(--accent) 48%, transparent);
+}
+.board:not(.enkel) .kolonne:not(.aktiv):not(.apent-inline):hover .kol-bilde img {
+  transform: scale(1.07);
+}
 
 /* Brede bento-felt bruker to indre tekstkolonner */
 .kol-liste.to-spalter {
@@ -817,6 +825,7 @@ mark {
   max-width: 100%;
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+  transition: transform 0.22s var(--ease);
 }
 
 .kol-emoji {
@@ -840,9 +849,9 @@ mark {
   text-overflow: ellipsis;
 }
 
+/* Antall prosedyrer vises ikke – ryddigere kort */
 .kol-antall {
-  font-size: 11px;
-  color: var(--faint);
+  display: none;
 }
 
 .kol-strek {
